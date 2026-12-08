@@ -28,6 +28,14 @@ DRY = os.environ.get("DRY_RUN") == "true"  # 연습 모드: 인스타에 '올리
 if DRY and not date.startswith("test"):
     sys.exit("연습 모드는 test 로 시작하는 시험 폴더에서만 쓸 수 있어요. (진짜 폴더 보호)")
 
+# 12/8: GitHub 예약 실행이 몇 시간씩 늦게 돌아, 자정이 지나면 '다음 날' 카드를 새벽에 올렸어요.
+# 그래서 예약(schedule) 실행은 17:40~23:59(KST)에만 올려요. 손으로 실행(workflow_dispatch)은 언제든 돼요.
+if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+    _now = datetime.datetime.now(ZoneInfo("Asia/Seoul"))
+    if _now.hour * 60 + _now.minute < 17 * 60 + 40:
+        print(f"지금은 {_now:%H:%M} (KST). 예약 실행은 17:40~23:59에만 올려요. 오늘은 그냥 끝냅니다.")
+        sys.exit(0)
+
 
 def run(*cmd):
     subprocess.run(cmd, check=True)
